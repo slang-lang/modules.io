@@ -1,0 +1,21 @@
+/* the header's font size is meant for the title only */
+#header ._index-link_1hc36y {
+    font-size: 20px;
+}
+
+#header ._nav_1hc36y,
+#header ._menu_1hc36y {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+#header ._dropdown_16sxmz {
+    text-align: left;
+    text-shadow: none;
+}
+
+#header ._dropdown_16sxmz li {
+    display: block;
+    margin: 0;
+    padding: 0;
+}

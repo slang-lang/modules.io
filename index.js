@@ -18,25 +18,42 @@ function OnLoadReady()
     Globals.Admin = false;
     Globals.Debug = false;
 
-    API.Constructor( "", "api", "https", "v1" );
+    API.Constructor( "", "api", window.location.protocol.replace( ":", "" ), "v1" );
 
     var token = GetURLParameter( "token" );
     if ( token ) {
         Cache.token = token;
         Cache.Store();
 
-        Redirect( "" );
-        return;
+        // remove the token from the address bar and the browser's history
+        history.replaceState( null, "", "/" );
     }
-    else if ( Cache.token && !Account.IsLoggedIn() ) {
-        Cache.FetchUserInfo( () => {
-            Account.GithubLogin( () => {
-                Redirect( "" );
-            } );
-        } );
+}
 
+// Restores the session of a returning user, the callback is always executed
+function RestoreSession( callback )
+{
+    if ( !Cache.token || Account.IsLoggedIn() ) {
+        callback();
         return;
     }
+
+    Account.GithubLogin( Cache.token, () => {
+        Cache.FetchUserInfo( RefreshUserName );
+        Cache.FetchSettings();
+
+        callback();
+    }, ( message ) => {
+        if ( message == "GitHub did not accept the token" ) {
+            // token has expired or has been revoked
+            Cache.token = null;
+            Cache.Store();
+        }
+
+        notifyError( "LOGIN_FAILED" );
+
+        callback();
+    } );
 }
 
 function OnLoginFailed( event )
@@ -77,10 +94,8 @@ function OnLogoutSuccess( event )
 {
     //alert( "OnLogoutSuccess()" );
 
-    // your code goes here...
-    Redirect( "/" );
-
-    //LoadPlugin( "loginView" );
+    // reload the page to get rid of all user specific data
+    window.location.assign( "/" );
 }
 
 // User event handling
@@ -88,12 +103,16 @@ function OnLogoutSuccess( event )
 
 function RefreshUserName()
 {
-    var elLogin = $( "#login" );
-    if ( elLogin ) {
-        elLogin.innerHTML = Templates.clone("template-user-login")
-            .bind("USERNAME", Cache.userInfo ? Cache.userInfo.name : "LOGIN")
-            .str();
-    }
+    var loggedIn = Account.IsLoggedIn();
+    var userInfo = Cache.userInfo || {};
+
+    // the display name is optional on GitHub
+    var name = loggedIn ? ( userInfo.name || userInfo.login || Account.username ) : "Log in with GitHub";
+
+    $all( ".user-login" ).forEach( element => {
+        element.innerText = name;
+        element.setAttribute( "href", loggedIn ? "/settings" : "/login" );
+    } );
 }
 
 function Search()

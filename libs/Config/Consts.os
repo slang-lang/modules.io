@@ -1,4 +1,7 @@
 
+// GitHub
+public string GITHUB_USER_URL const = "https://api.github.com/user";
+
 // Pagination
 public int BOT_TRANSACTIONS_PER_PAGE const = 10;
 public int NOTIFICATIONS_PER_PAGE const = 40;

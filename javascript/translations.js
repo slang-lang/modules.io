@@ -2,7 +2,7 @@
 Translations = {
 
     collator: null,
-    currentLanguage: "DE",
+    currentLanguage: "EN",
     data: null,
     dateFormatter: null,
     datetimeFormatter: null,

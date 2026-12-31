@@ -3,13 +3,18 @@
 // library imports
 
 // project imports
+import libs.API.Profile;
 import libs.API.Utils;
 import libs.Database.Tables.Modules;
 import libs.MainProcessJsonDB;
+import libs.Modules.Queries;
+import libs.Modules.Serializer;
 
 
 public void Process( int, string )
 {
+    API.VerifyApiKey();
+
     var owner = API.retrieve( "identifier" );
 
     retrieveAllModulesByOwner( owner );
@@ -17,43 +22,14 @@ public void Process( int, string )
 
 private void retrieveAllModulesByOwner( string owner ) throws
 {
-    var query = "SELECT *
-                   FROM v_modules
-                  WHERE owner = '" + owner + "'";
+    var query = Modules.LatestQuery( "owner = '" + owner + "'" ) + " ORDER BY name ASC";
     // print( query );
 
     var collection = new TModulesCollection( Database.Handle, query );
 
-    provideModules( collection );
-}
-
-private void provideModules( TModulesCollection collection ) throws
-{
     Json.BeginArray( "modules" );
     foreach ( TModulesRecord record : collection ) {
-        Json.BeginObject();
-            Json.AddElement( "architecture", record.Architecture );
-            Json.AddElement( "badges", "[]" );
-            Json.AddElement( "categories", "null" );
-            Json.AddElement( "created_at", record.Added );
-            Json.AddElement( "default_version", record.Version );
-            Json.AddElement( "description", "null" );
-            Json.AddElement( "documentation", "null" );
-            Json.AddElement( "downloads", record.Downloads );
-            Json.AddElement( "exact_match", "false" );
-            Json.AddElement( "homepage", "https://www.slang-lang.org/" );
-            Json.AddElement( "id", record.Name );
-            Json.AddElement( "keywords", record.Keywords );
-            Json.AddElement( "max_stable_version", record.Version );
-            Json.AddElement( "max_version", record.Version );
-            Json.AddElement( "name", record.Name );
-            Json.AddElement( "newest_version", record.Version );
-            Json.AddElement( "recent_downloads", record.Downloads );
-            Json.AddElement( "repository", record.Repository );
-            Json.AddElement( "updated_at", record.LastUpdate );
-            Json.AddElement( "yanked", "false" );
-        Json.EndObject();
+        Modules.AddJson( record, false );
     }
     Json.EndArray();
 }
-

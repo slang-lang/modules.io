@@ -3,22 +3,25 @@
 
 // Project imports
 import libs.API.Utils;
-import libs.Database.Statement;
 import libs.Database.Utils;
 
 
 public namespace API {
 
+    // Makes sure that the caller owns the API key that belongs to the given identifier.
+    // Has to be called by every endpoint that reads or modifies user specific data.
     public bool VerifyApiKey() throws {
         var apiKey     = retrieve( "apiKey" );
         var identifier = retrieve( "identifier" );
 
-        var stmt = new Database.Statement( "SELECT 1 FROM user_data WHERE api_key = ':apiKey' AND identifier = ':identifier'" );
-        stmt.bind( "apiKey",     apiKey );
-        stmt.bind( "identifier", identifier );
-        stmt.execute();
+        if ( !apiKey || !identifier ) {
+            throw "API key verification failed!";
+        }
 
-        if ( !stmt.fetchRow() ) {
+        Database.Query( "SELECT COUNT(*) AS matches FROM user_data WHERE api_key = '" + apiKey + "' AND identifier = '" + identifier + "'" );
+        Database.FetchRow();
+
+        if ( cast<int>( Database.GetFieldValue( "matches" ) ) != 1 ) {
             throw "API key verification failed!";
         }
 

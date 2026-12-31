@@ -19,13 +19,13 @@ mLoadingPlugin = {
     OnLoadReady: function() {
         this.OnProgress = this.OnTick;
 
-        Cache.Reload( this.OnProgress );
+        RestoreSession( () => { Cache.Reload( this.OnProgress ); } );
 
         LoadingFinished();
     },
 
     OnLoadingFinished: function() {
-        LoadPluginWithHistory( "overviewView" );
+        Router.Route();
     },
 
     OnTick: function() {

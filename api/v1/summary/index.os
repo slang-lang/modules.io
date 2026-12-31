@@ -6,15 +6,19 @@
 import libs.API.Utils;
 import libs.Database.Tables.Modules;
 import libs.MainProcessJsonDB;
+import libs.Modules.Queries;
+import libs.Modules.Serializer;
 
 
 public void Process( int, string )
 {
     retrieveModuleMetaData();
-    retrieveJustUpdatedModules();
-    retrieveMostDownloadedModules();
-    retrieveMostRecentlyDownloadedModules();
-    retrieveNewModules();
+
+    retrieveModules( "just_updated", "last_update DESC" );
+    retrieveModules( "most_downloaded", "downloads DESC" );
+    // we don't store when a module has been downloaded, so this is the same as "most_downloaded"
+    retrieveModules( "most_recently_downloaded", "downloads DESC" );
+    retrieveModules( "new_crates", "added DESC" );
 
     Json.BeginArray( "popular_keywords" );
     Json.EndArray();
@@ -23,149 +27,22 @@ public void Process( int, string )
     Json.EndArray();
 }
 
-private void retrieveJustUpdatedModules() throws
-{
-    var query = "SELECT * FROM v_modules ORDER BY last_update DESC LIMIT 10";
-    var collection = new TModulesCollection( Database.Handle, query );
-
-    Json.BeginArray( "just_updated" );
-    foreach ( TModulesRecord record : collection ) {
-        Json.BeginObject();
-            Json.AddElement( "architecture", record.Architecture );
-            Json.AddElement( "badges", "[]" );
-            Json.AddElement( "categories", "null" );
-            Json.AddElement( "created_at", record.Added );
-            Json.AddElement( "default_version", record.Version );
-            Json.AddElement( "description", "null" );
-            Json.AddElement( "documentation", "null" );
-            Json.AddElement( "downloads", record.Downloads );
-            Json.AddElement( "exact_match", "false" );
-            Json.AddElement( "homepage", "https://slang-lang.org" );
-            Json.AddElement( "id", record.Name );
-            Json.AddElement( "keywords", "null" );
-            Json.AddElement( "max_stable_version", record.Version );
-            Json.AddElement( "max_version", record.Version );
-            Json.AddElement( "name", record.Name );
-            Json.AddElement( "newest_version", record.Version );
-            Json.AddElement( "recent_downloads", record.Downloads );
-            Json.AddElement( "repository", record.Repository );
-            Json.AddElement( "updated_at", record.LastUpdate );
-            Json.AddElement( "versions", record.Version );
-            Json.AddElement( "yanked", "false" );
-        Json.EndObject();
-    }
-    Json.EndArray();
-}
-
 private void retrieveModuleMetaData() throws
 {
-    var query = "SELECT COUNT(*) as num_modules, SUM(downloads) as num_downloads FROM v_modules";
-    Database.Query( query );
+    Database.Query( "SELECT COUNT( DISTINCT name ) AS num_modules, COALESCE( SUM( downloads ), 0 ) AS num_downloads FROM modules" );
     Database.FetchRow();
 
-    Json.AddElement( "num_crates", Database.GetFieldValue( "num_modules" ) );
-    Json.AddElement( "num_downloads", Database.GetFieldValue( "num_downloads" ) );
+    Json.AddElement( "num_crates", cast<int>( Database.GetFieldValue( "num_modules" ) ) );
+    Json.AddElement( "num_downloads", cast<int>( Database.GetFieldValue( "num_downloads" ) ) );
 }
 
-private void retrieveMostDownloadedModules() throws
+private void retrieveModules( string key, string order ) throws
 {
-    var query = "SELECT * FROM v_modules ORDER BY downloads LIMIT 10";
-    var collection = new TModulesCollection( Database.Handle, query );
+    var collection = new TModulesCollection( Database.Handle, Modules.LatestQuery() + " ORDER BY " + order + ", name ASC LIMIT 10" );
 
-    Json.BeginArray( "most_downloaded" );
+    Json.BeginArray( key );
     foreach ( TModulesRecord record : collection ) {
-        Json.BeginObject();
-            Json.AddElement( "architecture", record.Architecture );
-            Json.AddElement( "badges", "[]" );
-            Json.AddElement( "categories", "null" );
-            Json.AddElement( "created_at", record.Added );
-            Json.AddElement( "default_version", record.Version );
-            Json.AddElement( "description", "null" );
-            Json.AddElement( "documentation", "null" );
-            Json.AddElement( "downloads", record.Downloads );
-            Json.AddElement( "exact_match", "false" );
-            Json.AddElement( "homepage", "https://slang-lang.org" );
-            Json.AddElement( "id", record.Name );
-            Json.AddElement( "keywords", "null" );
-            Json.AddElement( "max_stable_version", record.Version );
-            Json.AddElement( "max_version", record.Version );
-            Json.AddElement( "name", record.Name );
-            Json.AddElement( "newest_version", record.Version );
-            Json.AddElement( "recent_downloads", record.Downloads );
-            Json.AddElement( "repository", record.Repository );
-            Json.AddElement( "updated_at", record.LastUpdate );
-            Json.AddElement( "versions", record.Version );
-            Json.AddElement( "yanked", "false" );
-        Json.EndObject();
+        Modules.AddJson( record, false );
     }
     Json.EndArray();
 }
-
-private void retrieveMostRecentlyDownloadedModules() throws
-{
-    var query = "SELECT * FROM v_modules ORDER BY downloads LIMIT 10";
-    var collection = new TModulesCollection( Database.Handle, query );
-
-    Json.BeginArray( "most_recently_downloaded" );
-    foreach ( TModulesRecord record : collection ) {
-        Json.BeginObject();
-            Json.AddElement( "architecture", record.Architecture );
-            Json.AddElement( "badges", "[]" );
-            Json.AddElement( "categories", "null" );
-            Json.AddElement( "created_at", record.Added );
-            Json.AddElement( "default_version", record.Version );
-            Json.AddElement( "description", "null" );
-            Json.AddElement( "documentation", "null" );
-            Json.AddElement( "downloads", record.Downloads );
-            Json.AddElement( "exact_match", "false" );
-            Json.AddElement( "homepage", "https://slang-lang.org" );
-            Json.AddElement( "id", record.Name );
-            Json.AddElement( "keywords", "null" );
-            Json.AddElement( "max_stable_version", record.Version );
-            Json.AddElement( "max_version", record.Version );
-            Json.AddElement( "name", record.Name );
-            Json.AddElement( "newest_version", record.Version );
-            Json.AddElement( "recent_downloads", record.Downloads );
-            Json.AddElement( "repository", record.Repository );
-            Json.AddElement( "updated_at", record.LastUpdate );
-            Json.AddElement( "versions", record.Version );
-            Json.AddElement( "yanked", "false" );
-        Json.EndObject();
-    }
-    Json.EndArray();
-}
-
-private void retrieveNewModules() throws
-{
-    var query = "SELECT * FROM v_modules ORDER BY added LIMIT 10";
-    var collection = new TModulesCollection( Database.Handle, query );
-
-    Json.BeginArray( "new_crates" );
-    foreach ( TModulesRecord record : collection ) {
-        Json.BeginObject();
-            Json.AddElement( "architecture", record.Architecture );
-            Json.AddElement( "badges", "[]" );
-            Json.AddElement( "categories", "null" );
-            Json.AddElement( "created_at", record.Added );
-            Json.AddElement( "default_version", record.Version );
-            Json.AddElement( "description", "null" );
-            Json.AddElement( "documentation", "null" );
-            Json.AddElement( "downloads", record.Downloads );
-            Json.AddElement( "exact_match", "false" );
-            Json.AddElement( "homepage", "https://slang-lang.org" );
-            Json.AddElement( "id", record.Name );
-            Json.AddElement( "keywords", "null" );
-            Json.AddElement( "max_stable_version", record.Version );
-            Json.AddElement( "max_version", record.Version );
-            Json.AddElement( "name", record.Name );
-            Json.AddElement( "newest_version", record.Version );
-            Json.AddElement( "recent_downloads", record.Downloads );
-            Json.AddElement( "repository", record.Repository );
-            Json.AddElement( "updated_at", record.LastUpdate );
-            Json.AddElement( "versions", record.Version );
-            Json.AddElement( "yanked", "false" );
-        Json.EndObject();
-    }
-    Json.EndArray();
-}
-

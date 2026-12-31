@@ -214,12 +214,9 @@ Account = {
         return this.sessionID;
     },
 
-    GithubLogin: function (callback) {
+    GithubLogin: function (token, callbackSuccess, callbackFailed) {
         Parameters.clear();
-        Parameters.add("userId", Cache.userInfo.id);
-        Parameters.add("username", Cache.userInfo.login);
-        Parameters.add("email", Cache.userInfo.email);
-        Parameters.add("userProfileUrl", Cache.userInfo.avatar_url);
+        Parameters.add("token", token);
 
         get(
             "admin/users/login/",
@@ -227,19 +224,21 @@ Account = {
                 if (response.result == "success") {
                     Account.SetLogin(response.data);
 
-                    if (mCallbackSuccess) {
-                        mCallbackSuccess();
+                    if (callbackSuccess) {
+                        callbackSuccess();
                     }
-                } else if (mCallbackFailed) {
-                    mCallbackFailed(response.message);
+                } else if (callbackFailed) {
+                    callbackFailed(response.message);
                 }
             },
-            this.OnError,
+            callbackFailed,
         );
+
+        Parameters.clear();
     },
 
     IsLoggedIn: function () {
-        return this.identifier && this.sessionID;
+        return !!(this.identifier && this.apiKey);
     },
 
     IsSessionPersistent: function () {
@@ -344,17 +343,15 @@ Account = {
     SetLogin: function (data) {
         this.apiKey = data.apiKey;
         this.identifier = data.identifier;
+        this.username = data.username;
         this.sessionID = data.sessionID;
 
         localStorage.setItem("identifier", this.identifier);
         localStorage.setItem("persistentSession", this.persistentSession);
-        localStorage.setItem("sessionID", this.sessionID);
 
         Parameters.addOrSetPermanent("apiKey", this.apiKey);
         Parameters.addOrSetPermanent("identifier", this.identifier);
-        Parameters.addOrSetPermanent("sessionID", this.sessionID);
 
-        OnLoginSuccess();
     },
 
     SwitchLanguage: function (language) {

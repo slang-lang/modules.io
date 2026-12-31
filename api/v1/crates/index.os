@@ -7,6 +7,8 @@ import libs.API.Utils;
 import libs.Consts.Pagination;
 import libs.Database.Tables.Modules;
 import libs.MainProcessJsonDB;
+import libs.Modules.Queries;
+import libs.Modules.Serializer;
 
 
 public void Process( int, string )
@@ -15,95 +17,79 @@ public void Process( int, string )
     var page    = API.retrieve( "page", 1 );
     var perPage = API.retrieve( "per_page", Consts.NUM_ITEMS_PER_PAGER );
     var query   = API.retrieve( "q", "" );
+    var sort    = API.retrieve( "sort", "" );
 
+    if ( page < 1 ) {
+        page = 1;
+    }
+    if ( perPage < 1 || perPage > Consts.MAX_ITEMS_PER_PAGE ) {
+        perPage = Consts.NUM_ITEMS_PER_PAGER;
+    }
+
+    var filter = "";
     if ( name ) {
-        retrieveSingleModule( name );
+        filter = "name = '" + name + "'";
     }
     else if ( query ) {
-        searchModule( query, page, perPage );
+        filter = "name LIKE '%" + query + "%' OR keywords LIKE '%" + query + "%'";
     }
-    else {
-        retrieveAllModules( page, perPage );
+
+    retrieveModules( filter, orderBy( sort, query ), page, perPage );
+}
+
+private string orderBy( string sort, string query ) const
+{
+    // never pass the value received from the client on to the database
+    if ( sort == "downloads" ) {
+        return "downloads DESC, name ASC";
     }
+    if ( sort == "new" ) {
+        return "added DESC, name ASC";
+    }
+    if ( sort == "recent-updates" ) {
+        return "last_update DESC, name ASC";
+    }
+    if ( query ) {
+        // relevance: exact matches first, followed by names starting with, and names containing the search term
+        return "name = '" + query + "' DESC, name LIKE '" + query + "%' DESC, name LIKE '%" + query + "%' DESC, name ASC";
+    }
+
+    return "name ASC";
 }
 
-private void retrieveAllModules( int page, int perPage ) throws
+private void retrieveModules( string filter, string order, int page, int perPage ) throws
 {
-    var query = "SELECT * FROM v_modules GROUP BY name ORDER BY name ASC, version DESC LIMIT " + ( page - 1 ) * perPage + ", " + perPage;
+    var latest = Modules.LatestQuery( filter );
+
+    Database.Query( "SELECT COUNT(*) AS total FROM ( " + latest + " ) modules" );
+    Database.FetchRow();
+    var total = cast<int>( Database.GetFieldValue( "total" ) );
+
+    var query = latest + " ORDER BY " + order + " LIMIT " + ( page - 1 ) * perPage + ", " + perPage;
     // print( query );
     var collection = new TModulesCollection( Database.Handle, query );
 
-    provideModules( collection );
-}
-
-private void retrieveSingleModule( string name ) throws
-{
-    var query = "SELECT * FROM modules WHERE name = '" + name + "' ORDER BY name ASC, version DESC LIMIT 1";
-    // print( query );
-    var collection = new TModulesCollection( Database.Handle, query );
-
-    provideModules( collection );
-}
-
-private void searchModule( string name, int page, int perPage ) throws
-{
-    var query = "SELECT * FROM v_modules WHERE name LIKE '%" + name + "%' GROUP BY name ORDER BY name ASC, version DESC LIMIT " + ( page - 1 ) * perPage + ", " + perPage;
-    // print( query );
-    var collection = new TModulesCollection( Database.Handle, query );
-
-    provideModules( collection, true );
-}
-
-private void provideModules( TModulesCollection collection, bool queryVersions = false ) throws
-{
     Json.BeginArray( "crates" );
     foreach ( TModulesRecord record : collection ) {
-        Json.BeginObject();
-            Json.AddElement( "architecture", record.Architecture );
-            Json.AddElement( "badges", "[]" );
-            Json.AddElement( "categories", "null" );
-            Json.AddElement( "created_at", record.Added );
-            Json.AddElement( "default_version", record.Version );
-            Json.AddElement( "description", "null" );
-            Json.AddElement( "documentation", "null" );
-            Json.AddElement( "downloads", record.Downloads );
-            Json.AddElement( "exact_match", "false" );
-            Json.AddElement( "homepage", "https://www.slang-lang.org/" );
-            Json.AddElement( "id", record.Name );
-            Json.AddElement( "keywords", record.Keywords );
-            Json.AddElement( "max_stable_version", record.Version );
-            Json.AddElement( "max_version", record.Version );
-            Json.AddElement( "name", record.Name );
-            Json.AddElement( "newest_version", record.Version );
-            Json.AddElement( "recent_downloads", record.Downloads );
-            Json.AddElement( "repository", record.Repository );
-            Json.AddElement( "updated_at", record.LastUpdate );
-
-            if ( queryVersions ) {
-                var query = "SELECT version FROM modules WHERE name = '" + record.Name + "' ORDER BY version DESC";
-
-                var error = mysql_query( Database.Handle, query );
-                if ( !error ) {
-                    Json.BeginArray( "versions" );
-
-                    var result = mysql_store_result( Database.Handle );
-                    while ( mysql_fetch_row( result ) ) {
-                        Json.AddValue( mysql_get_field_value( result, "version" ) );
-                    }
-
-                    Json.EndArray();
-                }
-            }
-
-            Json.AddElement( "yanked", "false" );
-        Json.EndObject();
+        Modules.AddJson( record, true );
     }
     Json.EndArray();
 
     Json.BeginObject( "meta" );
-        Json.AddElement( "total", collection.size() );
-        Json.AddElement( "next_page", "null" );
-        Json.AddElement( "prev_page", "null" );
+        Json.AddElement( "total", total );
+        Json.AddElement( "page", page );
+        Json.AddElement( "per_page", perPage );
+        if ( page * perPage < total ) {
+            Json.AddElement( "next_page", page + 1 );
+        }
+        else {
+            Json.AddObject( "next_page", "null" );
+        }
+        if ( page > 1 ) {
+            Json.AddElement( "prev_page", page - 1 );
+        }
+        else {
+            Json.AddObject( "prev_page", "null" );
+        }
     Json.EndObject();
 }
-

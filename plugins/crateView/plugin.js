@@ -1,72 +1,101 @@
-
 mPlugin = {
 
     // consts
-    CRATE_VIEW: "createView",
+    CRATE_VIEW: "crateView",
 
     // instance members
     pluginName: "crateView",
 
     OnLoad: function() {
-        mElModule = $( "#module" );
+        // nothing to do here
     },
 
     OnLoadReady: function() {
         this.QueryModule( Parameters.get( "crate" ) );
-
-        LoadingFinished();
     },
 
-    QueryModule: function( crate, version ) {
+    CopyInstallCommand: function() {
+        navigator.clipboard.writeText( $( "#install_command" ).innerText )
+            .then( () => { notifySuccessNT( "Copied to clipboard." ); } )
+            .catch( () => { notifyErrorNT( "Could not access the clipboard." ); } );
+    },
+
+    QueryModule: function( crate ) {
+        // "crate" identifies the request, since responses may arrive in a different order
+        this.crate = crate;
+
+        document.title = crate + " - Slang Modules";
+
         Parameters.clear();
         Parameters.add( "crate", crate );
-        Parameters.add( "version", version );
 
         get( "crates/", ( response ) => {
 
-            if ( response.crates.length == 1 ) {
+            if ( !IsPlugin( "crateView" ) || mPlugin.crate != crate ) {
+                return;
+            }
+
+            if ( response.crates && response.crates.length == 1 ) {
                 mPlugin.RenderModule( response.crates[ 0 ] );
             }
-            else {
-                notifyError( "MODULE_NOT_FOUND" );
+            else if ( response.crates ) {
+                mPlugin.RenderNotFound( crate );
             }
+            else {
+                notifyErrorNT( "The module could not be loaded." );
+            }
+
+            LoadingFinished();
+
+        }, () => {
+
+            notifyErrorNT( "The module could not be loaded." );
+
+            LoadingFinished();
 
         } );
     },
 
     RenderModule: function( module ) {
-        {   // keywords
-            var tplKeyword = Templates.clone( "template-keyword" );
+        var tplKeyword = Templates.clone( "template-keyword" );
+        var tplVersion = Templates.clone( "template-module-version" );
 
-            var keywords = "";
-            for ( var idx = 0; idx < module.keywords.length; ++idx ) {
-                var keyword = module.keywords[ idx ];
+        // keywords are stored as comma separated list
+        var keywords = ( module.keywords || "" ).split( "," )
+            .map( keyword => keyword.trim() )
+            .filter( keyword => keyword )
+            .map( keyword => tplKeyword.clone()
+                .bind( "KEYWORD", keyword )
+                .bind( "KEYWORD_URL", encodeURIComponent( keyword ) )
+                .str()
+            ).join( "" );
 
-                keywords += tplKeyword.clone()
-                                .bind( "KEYWORD", keyword)
-                                .str();
-            }
-        }
+        var repository = !IsWebURL( module.repository ) ? "" : Templates.clone( "template-module-repository" )
+            .bind( "LINK_REPOSITORY", module.repository )
+            .str();
 
-        mElModule.innerHTML = Templates.clone( "template-module" )
-            .bind( "CATEGORY", null )
+        var versions = module.versions.map( version => tplVersion.clone().bind( "VERSION", version ).str() ).join( "" );
+
+        $( "#module" ).innerHTML = Templates.clone( "template-module" )
+            .bind( "ARCHITECTURE", module.architecture )
             .bind( "CRATE", module.name )
             .bind( "DESCRIPTION", module.description )
             .bind( "DOWNLOADS_ALL_TIME", module.downloads )
-            .bind( "DOWNLOAD_SIZE", null )
-            .bind( "KEYWORDS", keywords )
-            .bind( "LAST_UPDATE", module.updated_at )
-            .bind( "LICENSE", null )
-            .bind( "LINK_DOCUMENTATION", null )
-            .bind( "LINK_REPOSITORY", null )
-            .bind( "MAINTAINER", null )
-            .bind( "MAX_VERSION", module.max_version )
-            .bind( "NUM_VERSIONS", module.versions.length )
-            .bind( "README", null )
+            .bind( "LAST_UPDATE", FormatDate( module.updated_at ) )
+            .bind( "LAST_UPDATE_ISO", module.updated_at )
+            .bind( "NUM_VERSIONS", module.versions.length + ( module.versions.length == 1 ? " version" : " versions" ) )
+            .bind( "REPORT_TITLE", encodeURIComponent( "Report module: " + module.name ) )
             .bind( "VERSION", module.newest_version )
+            .bindHTML( "KEYWORDS", keywords )
+            .bindHTML( "REPOSITORY", repository )
+            .bindHTML( "VERSIONS", versions )
             .str();
-    
-        Translations.translate( mElModule );
+    },
+
+    RenderNotFound: function( crate ) {
+        $( "#module" ).innerHTML = Templates.clone( "template-module-not-found" )
+            .bind( "CRATE", crate )
+            .str();
     }
 
 };

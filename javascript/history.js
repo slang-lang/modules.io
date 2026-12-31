@@ -37,12 +37,14 @@ History = {
 
     Go: function( index ) {
         if ( index < 0 || index > mData.length - 1 ) {
-            return;
+            return false;
         }
 
         mCurrentIndex = index;
 
         History.LoadPlugin();
+
+        return true;
     },
 
     LoadPlugin: function() {
@@ -60,10 +62,10 @@ History = {
         LoadPlugin( entry.pluginName );
     },
 
-    PushState: function( pluginName ) {
+    PushState: function( pluginName, url ) {
         mCurrentIndex++;
 
-        var entry = { id: mCurrentIndex, pluginName: pluginName, pluginData: Parameters.mParams };
+        var entry = { id: mCurrentIndex, pluginName: pluginName, pluginData: Parameters.mParams.slice() };
 
         // through every after mCurrentIndex away
         mData = mData.slice( 0, mCurrentIndex );
@@ -72,7 +74,13 @@ History = {
         mData.push( entry );
 
         // add new entry to browser history
-        history.pushState( entry, "", "" );
+        if ( mCurrentIndex == 0 ) {
+            // there is nothing to go back to before the first plugin has been loaded
+            history.replaceState( entry, "", url );
+        }
+        else {
+            history.pushState( entry, "", url );
+        }
     },
 
     Refresh: function() {

@@ -7,6 +7,7 @@ var History;
 var Navigation;
 var Notifications;
 var Parameters;
+var Router;
 var Settings;
 var Templates;
 var Translations;

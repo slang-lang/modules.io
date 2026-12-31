@@ -23,12 +23,12 @@ public void Main( int argc, string args ) modify {
 		Database.disconnect();
 	}
 	catch ( string e ) {
-		Database.rollback();
+		tryRollback();
 
 		Json.AddElement( "message", e );
 	}
 	catch ( IException e ) {
-		Database.rollback();
+		tryRollback();
 
 		Json.AddElement( "message", e.what() );
 	}
@@ -36,3 +36,13 @@ public void Main( int argc, string args ) modify {
 	print( Json.GetString() );
 }
 
+
+// without a database connection the rollback fails too, which must not hide the original error
+private void tryRollback() {
+	try {
+		Database.rollback();
+	}
+	catch ( string e ) {
+		// nothing to do here
+	}
+}
