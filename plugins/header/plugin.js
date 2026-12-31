@@ -7,41 +7,22 @@ mHeader = {
     // instance members
     pluginName: "header",
 
-    OnLoadReady: function() {
-        mElHeader = $( "#header" );
-        mElLogin  = $( "#login" );
-        mElSearch = $( "#search" );
-
-        this.Refresh();
-    },
-
-    Login: function() {
-        Redirect( "/login" );
-    },
-
-    ScrollToTop: function() {
-        mElHeader.scrollIntoView();
-    },
-
     Search: function() {
-        mElSearch = $( "#search" );
-        if ( !mElSearch.value ) {
+        var query = $( "#search" ).value.trim();
+        if ( !query ) {
             return;
         }
 
-        LoadPluginWithHistory( "searchView" );
+        Router.ShowSearch( query );
     },
 
     Username: function() {
-        var elLogin = $( "#login" );
+        if ( Account.IsLoggedIn() ) {
+            return Router.ShowSettings();
+        }
 
-        if ( elLogin.innerText == "LOGIN" ) {
-            mHeader.Login();
-        }
-        else {
-            LoadPluginWithHistory( "settingsView" );
-        }
-    },
+        // follow the link to the login page
+        return true;
+    }
 
 };
-

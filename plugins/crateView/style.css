@@ -1,0 +1,17 @@
+.module-versions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.module-versions li {
+    border-bottom: 1px solid var(--gray-border);
+    cursor: default;
+    display: block;
+    margin: 0;
+    padding: 10px 0;
+}
+
+.module-versions li:last-child {
+    border-bottom: 0;
+}

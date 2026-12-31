@@ -1,7 +1,4 @@
-
 #app_version {
-    bottom: 24px;
-    color: lightgray;
-    position: absolute;
-    font-size: 11;
+    color: gray;
+    font-size: 11px;
 }

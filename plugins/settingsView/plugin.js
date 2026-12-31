@@ -7,41 +7,33 @@ mPlugin = {
 	// instance members
 	pluginName: "settingsView",
 
-	OnDeleteSuccess: function( event ) {
-		Parameters.clear();
-
-		LoadPlugin( "start" );
-	},
-
 	OnLoad: function( event ) {
 		mElApiKey  = $( "#api_key" );
 		mElModules = $( "#modules > tbody" );
-
-		mPlugin.OnLoadReady();
 	},
 
 	OnLoadReady: function() {
+		document.title = "Settings - Slang Modules";
+
 		var elAppVersion = $( "#app_version" );
 		elAppVersion.innerHTML = Templates.clone( "app_version" )
 									.bind( "APP_VERSION", APP_VERSION )
 									.str();
 
-		this.RenderData( Cache.settings );
+		this.QueryData();
 		this.QueryModules();
 
 		LoadingFinished();
 	},
 
-	DeleteAccount: function() {
-		if ( !confirm( Translations.token( "ACCOUNT_DELETE_CONFIRMATION" ) ) ) {
-			return;
-		}
-
-		Account.DeleteAccount( mPlugin.OnDeleteSuccess );
-	},
-
 	GenerateApiKey: function() {
-		Account.GenerateApiKey( mPlugin.QueryData );
+		Account.GenerateApiKey( () => {
+			notifySuccess( "REGENERATE_SUCCESS" );
+
+			mPlugin.QueryData();
+		}, ( message ) => {
+			notifyErrorNT( message );
+		} );
 	},
 
 	Logout: function() {
@@ -53,9 +45,11 @@ mPlugin = {
 
 		get( "admin/users/settings/", ( response ) => {
 
-			Globals.vm.settings = response.settings;
+			if ( response.settings && IsPlugin( "settingsView" ) ) {
+				Cache.settings = response.settings;
 
-			mPlugin.RenderData( response.settings );
+				mPlugin.RenderData( response.settings );
+			}
 
 		} );
 	},
@@ -65,7 +59,9 @@ mPlugin = {
 
 		get( "admin/modules/query/", ( response ) => {
 
-			mPlugin.RenderModules( response.modules );
+			if ( response.modules && IsPlugin( "settingsView" ) ) {
+				mPlugin.RenderModules( response.modules );
+			}
 
 		} );
 	},
@@ -85,15 +81,19 @@ mPlugin = {
 
 		post( "admin/modules/create/", ( response ) => {
 
-			if ( response.message == "success" ) {
-				notifySuccess( "New module published successfully." );
+			notifySuccessNT( "New module published successfully." );
 
-				// LoadPlugin( "settingsView" );
-				mPlugin.QueryModules();
-			}
-			else {
-				notifyError( "Failed to publish module!" );
-			}
+			name.value     = "";
+			keywords.value = "";
+
+			mPlugin.QueryModules();
+
+		}, ( event ) => {
+
+			var response = {};
+			ParseJSON( event.currentTarget.responseText, response );
+
+			notifyErrorNT( "Failed to publish module: " + ( response.message && response.message.message || "unknown error" ) );
 
 		} );
 	},

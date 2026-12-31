@@ -1,14 +1,16 @@
 <div class="_header-inner_1hc36y _width-limit_17u5gr">
+    <a class="_index-link_1hc36y" href="/" onclick="return Router.ShowOverview();">Slang Modules</a>
+
     <div class="_search-form_1hc36y">
         <h1 class="_hero-title_1hc36y">
             The Slang community’s module registry
         </h1>
 
-        <div class="_form_17hnvp _size-big_17hnvp" role="search" autocapitalize="none" autocomplete="off"
-            autocorrect="off" spellcheck="false" action="#" onsubmit="Search">
+        <form class="_form_17hnvp _size-big_17hnvp" role="search" autocapitalize="none" autocomplete="off"
+            autocorrect="off" spellcheck="false" onsubmit="Search(); return false;">
             <input id="search" class="_input_17hnvp" inputmode="search"
-                placeholder="Search" autofocus="autofocus" required="" aria-label="Search" type="text">
-            <button class="_submit-button_17hnvp _button-reset_g91299" onclick="Search();">
+                placeholder="Search" autofocus="autofocus" aria-label="Search" type="text">
+            <button class="_submit-button_17hnvp _button-reset_g91299" type="submit">
                 <span class="_submit-label_17hnvp _sr-only_1igkyf">Submit</span>
                 <svg height="512" width="512" viewBox="0 0 512 512" fill="currentColor"
                     xmlns="http://www.w3.org/2000/svg" class="_submit-icon_17hnvp">
@@ -17,71 +19,31 @@
                     </path>
                 </svg>
             </button>
-        </div>
+        </form>
     </div>
 
+    <nav class="_nav_1hc36y">
+        <a href="/crates" onclick="return Router.ShowSearch();">Browse All Modules</a>
+        <span class="_sep_1hc36y">|</span>
+        <a class="user-login" href="/login" onclick="return mHeader.Username();">Log in with GitHub</a>
+    </nav>
+
     <div class="_menu_1hc36y">
-        <div class="_container_j1fcml _dropdown_vf10gd _color-scheme-menu_1hc36y">
-            <button class="_button_x5sxkq _trigger_vf10gd" type="button">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.5 16.5" class="_icon_vf10gd">
-                    <path fill="currentColor" d="M8 1a7 7 0 100 14A7 7 0 008 1m0 13V2a6 6 0 110 12"></path>
-                </svg>
-                <span class="_trigger-label_vf10gd _sr-only_1igkyf">Change color scheme</span>
-            </button>
-
-            <div class="_dropdown_16sxmz _menu_vf10gd">
-                <ul class="_list_12bw3u">
-                    <li class="_item_1xureq">
-                        <button class="_menu-button_vf10gd _button-reset_g91299" type="button">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                stroke="currentColor" class="_icon_vf10gd">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z">
-                                </path>
-                            </svg> light
-                        </button>
-                    </li>
-                    <li class="_item_1xureq">
-                        <button class="_menu-button_vf10gd _button-reset_g91299" type="button">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                                stroke="currentColor" class="_icon_vf10gd">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M21.752 15.002A9.72 9.72 0 0118 15.75 9.75 9.75 0 018.25 6c0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25 9.75 9.75 0 0012.75 21a9.753 9.753 0 009.002-5.998z">
-                                </path>
-                            </svg> dark
-                        </button>
-                    </li>
-                    <li class="_item_1xureq">
-                        <button class="_menu-button_vf10gd _button-reset_g91299 _selected_vf10gd" type="button">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.5 16.5" class="_icon_vf10gd">
-                                <path fill="currentColor" d="M8 1a7 7 0 100 14A7 7 0 008 1m0 13V2a6 6 0 110 12"></path>
-                            </svg> system
-                        </button>
-                    </li>
-                </ul>
-            </div>
-        </div>
-
         <div class="_container_j1fcml">
-            <button class="_button_x5sxkq _dropdown-button_1hc36y" type="button">
+            <button class="_button_x5sxkq _dropdown-button_1hc36y" type="button" aria-haspopup="true"
+                onclick="ToggleDropdown( this );">
                 Menu<span class="_arrow_x5sxkq"></span>
             </button>
             <div class="_dropdown_16sxmz _current-user-links_1hc36y">
                 <ul class="_list_12bw3u">
-                    <li class="_item_1xureq"><a id="ember6" class="ember-view" href="/crates">Browse All
-                            Modules</a></li>
                     <li class="_item_1xureq">
-                        <button class="_login-menu-item_1hc36y _button-reset_g91299" type="button">
-                            Log in with GitHub
-                        </button>
+                        <a href="/crates" onclick="return Router.ShowSearch();">Browse All Modules</a>
+                    </li>
+                    <li class="_item_1xureq">
+                        <a class="user-login" href="/login" onclick="return mHeader.Username();">Log in with GitHub</a>
                     </li>
                 </ul>
             </div>
         </div>
     </div>
-    <h6>
-        <div id="login">
-            {{LOGIN}}
-        </div>
-    </h6>
 </div>

@@ -1,5 +1,7 @@
 
 // Library imports
+import libJsonBuilder.StructuredBuilder;
+import System.Exception;
 
 // Project imports
 import libs.Database.Tables.Modules;
@@ -11,6 +13,8 @@ public namespace Modules
     public bool Create( TModulesRecord module ) modify throws
     {
         try {
+            verifyModule( module );
+
             var newModule = new TModulesRecord( Database.Handle ) {
                 newModule.Architecture = module.Architecture;
                 newModule.Keywords     = module.Keywords;
@@ -58,11 +62,21 @@ public namespace Modules
     public bool Update( TModulesRecord module ) modify throws
     {
         try {
+            // architecture, name and version identify a published module and therefore cannot be changed
+            var identity = "architecture = '" + module.Architecture + "'
+                        AND name = '" + module.Name + "'
+                        AND owner = '" + module.Owner + "'
+                        AND version = '" + module.Version + "'";
+
+            Database.Query( "SELECT COUNT(*) AS matches FROM modules WHERE " + identity );
+            Database.FetchRow();
+            if ( cast<int>( Database.GetFieldValue( "matches" ) ) == 0 ) {
+                throw "module not found";
+            }
+
             var query = "UPDATE modules
-                            SET architecture = '" + module.Architecture + "'
-                                keywords = '" + module.Keywords + "'
-                                version = '" + module.Version + "'
-                          WHERE module = '" + module.Name + "'";
+                            SET keywords = '" + module.Keywords + "'
+                          WHERE " + identity;
 
             Database.Execute( query );
 
@@ -76,6 +90,33 @@ public namespace Modules
         }
 
         return false;
+    }
+
+    private void verifyModule( TModulesRecord module ) throws
+    {
+        // "_" separates name and version in the filename of uploaded modules
+        Database.Query( "SELECT '" + module.Name + "' REGEXP '^[A-Za-z0-9.-]+$' AS valid_name,
+                                '" + module.Architecture + "' REGEXP '^[A-Za-z0-9._-]+$' AS valid_architecture,
+                                '" + module.Version + "' REGEXP '^[0-9]+[.][0-9]+[.][0-9]+([.+-][A-Za-z0-9.+-]+)?$' AS valid_version" );
+        Database.FetchRow();
+
+        if ( Database.GetFieldValue( "valid_name" ) != "1" ) {
+            throw "invalid module name, only letters, digits, '.' and '-' are allowed";
+        }
+        if ( Database.GetFieldValue( "valid_architecture" ) != "1" ) {
+            throw "invalid architecture";
+        }
+        if ( Database.GetFieldValue( "valid_version" ) != "1" ) {
+            throw "invalid version, expected major.minor.patch";
+        }
+
+        // owning any version of a module allows uploading it, so nobody else may add versions to an existing module
+        Database.Query( "SELECT COUNT(*) AS matches FROM modules WHERE name = '" + module.Name + "' AND NOT ( owner <=> '" + module.Owner + "' )" );
+        Database.FetchRow();
+
+        if ( cast<int>( Database.GetFieldValue( "matches" ) ) > 0 ) {
+            throw "module name is already in use";
+        }
     }
 
 }

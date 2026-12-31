@@ -43,13 +43,13 @@ API = {
 
     external: function( url, method, body, callbackSuccess, callbackError = OnErrorIgnored, callbackAbort = OnAbortIgnored ) {
         fetch( url, {
-            Method: method,
-            Headers: {
-              Accept: "application.json",
+            method: method,
+            headers: {
+              Accept: "application/json",
               "Content-Type": "application/json"
             },
-            Body: body,
-            Cache: "default"
+            body: body,
+            cache: "default"
           } )
             .then( response => {
                 if ( !response.ok ) {
@@ -143,19 +143,21 @@ API = {
         }
 
         // based on currently selected theme remove trading-URL
-        var hostname = this.protocol + "://" + this.prefix + window.location.hostname + "/" + this.postfix;
+        var hostname = this.protocol + "://" + this.prefix + window.location.host + "/" + this.postfix;
 
         var paramStr = "";
         var result = pluginFunc;
 
         if ( addParameters !== false ) {
             for ( var i = 0; i < Parameters.size(); i++ ) {
-                paramStr += "&";
-
                 var name = Parameters.at(i).name;
                 var value = Parameters.at(i).value;
 
-                paramStr += name + "=" + value;
+                if ( value === null || value === undefined ) {
+                    continue;
+                }
+
+                paramStr += ( paramStr ? "&" : "" ) + encodeURIComponent( name ) + "=" + encodeURIComponent( value );
             }
 
             if ( paramStr !== "" ) {
@@ -176,12 +178,14 @@ API = {
 
         if ( addParameters !== false ) {
             for ( var i = 0; i < Parameters.size(); i++ ) {
-                paramStr += "&";
-
                 var name = Parameters.at(i).name;
                 var value = Parameters.at(i).value;
 
-                paramStr += name + "=" + value;
+                if ( value === null || value === undefined ) {
+                    continue;
+                }
+
+                paramStr += ( paramStr ? "&" : "" ) + encodeURIComponent( name ) + "=" + encodeURIComponent( value );
             }
 
             if ( paramStr !== "" ) {
@@ -189,7 +193,8 @@ API = {
             }
         }
 
-        return window.location.href + result;
+        // plugins are always relative to the root, no matter which page is currently shown in the address bar
+        return window.location.origin + "/" + result;
     }
 
 };

@@ -82,13 +82,14 @@ RESET_PASSWORD_SUCCESS: Ihr Passwort wurde erfolgreich zurückgesetzt. Wir schic
 
 [Section: settingsView]
 ACCOUNT_DELETE_CONFIRMATION: Wollen Sie Ihr Konto wirklich löschen? Das kann nicht rückgängig gemacht werden.
-API_KEY: Interner Schlüssel
+API_KEY: API-Schlüssel
 DELETE_ACCOUNT: Benutzerkonto löschen
 FIRST_NAME: Vorname
 LANGUAGE_SELECTION: Sprachauswahl
+MODULES: Meine Module
 PASSWORD_MISSMATCH: Passwörter stimmen nicht überein.
 RECEIVE_LOGIN_NOTIFICATIONS: Benachrichtigungen beim Einloggen
 RECEIVE_MAIL_NOTIFICATIONS: Benachrichtigungen per E-Mail
 REGENERATE: Erneuern
-REGENERATE_SUCCESS: Interner Schlüssel erneuert.
+REGENERATE_SUCCESS: API-Schlüssel erneuert.
 USER_PROFILE: Benutzerprofil

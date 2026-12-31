@@ -86,7 +86,10 @@ function OnLoad()
 
     window.onpopstate = function( event ) {
         if ( event.state && event.state.id !== null ) {
-            History.Go( event.state.id );
+            if ( !History.Go( event.state.id ) ) {
+                // the page has been reloaded in the meantime
+                window.location.reload();
+            }
         }
     }
 
@@ -101,7 +104,7 @@ function OnLoad()
 
     History.Clear();
 
-    LoadPluginWithHistory( "start", OnLoadReady );
+    LoadPlugin( "start", OnLoadReady );
 }
 
 function OnSuccess( event )
@@ -322,7 +325,11 @@ function __loadPluginTemplateHTML( pluginName, target, forceCacheRefresh )
 function LoadPlugin( pluginName, callback, forceCacheRefresh )
 {
     if ( mPlugin && mPlugin.pluginName == pluginName ) {
-        // plugin is already running
+        // plugin is already running, it only has to be refreshed with the current parameters
+        if ( mPlugin.OnLoadReady ) {
+            mPlugin.OnLoadReady();
+        }
+
         return;
     }
 
@@ -371,9 +378,9 @@ function LoadPluginInto( pluginName, target, immediateCallback, asyncCallback )
     }
 }
 
-function LoadPluginWithHistory( pluginName, callback )
+function LoadPluginWithHistory( pluginName, callback, url )
 {
-    History.PushState( pluginName );
+    History.PushState( pluginName, url );
 
     LoadPlugin( pluginName, callback );
 }

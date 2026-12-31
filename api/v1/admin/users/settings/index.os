@@ -3,12 +3,15 @@
 // Library imports
 
 // Project imports
-import libs.API;
+import libs.API.Profile;
+import libs.API.Utils;
 import libs.Database.Utils;
 import libs.MainProcessJsonDB;
 
 
 public void Process( int argc, string args ) throws {
+    API.VerifyApiKey();
+
     var identifier = API.retrieve( "identifier" );
     
     var query = "SELECT *
@@ -18,7 +21,7 @@ public void Process( int argc, string args ) throws {
 
     var error = mysql_query( Database.Handle, query );
     if ( error ) {
-        throw mysql_error( error );
+        throw mysql_error( Database.Handle );
     }
 
     var result = mysql_store_result( Database.Handle );

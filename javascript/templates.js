@@ -22,8 +22,15 @@ class Template {
         this.template = template;
     }
 
+    // binds plain text; special characters are escaped, so that data can never be interpreted as HTML
     bind( placeholder, value ) {
-        this.template = this.template.replaceAll( "{{" + placeholder + "}}", value );
+        return this.bindHTML( placeholder, EscapeHTML( value ) );
+    }
+
+    // binds trusted markup, e.g. the output of another template
+    bindHTML( placeholder, html ) {
+        // using a function prevents "$&" and similar patterns from being evaluated
+        this.template = this.template.replaceAll( "{{" + placeholder + "}}", () => html );
 
         return this;
     }

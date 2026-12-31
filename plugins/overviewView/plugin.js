@@ -1,4 +1,3 @@
-
 mPlugin = {
 
     // consts
@@ -8,18 +7,12 @@ mPlugin = {
     pluginName: "overviewView",
 
     OnLoad: function() {
-        this.mElModules = $( "#modules" );
-        this.mElPlugin  = $( "plugin" );
-
-        this.mElJustUpdated            = $( "#just_updated" );
-        this.mElMostDownloaded         = $( "#most_downloaded" );
-        this.mElMostRecentlyDownloaded = $( "#most_recently_downloaded" );
-        this.mElNewCrates              = $( "#new_crates" );
-        this.mElPopularCategories      = $( "#popular_categories" );
-        this.mElPopularKeywords        = $( "#popular_keywords" );
+        // nothing to do here
     },
 
     OnLoadReady: function() {
+        document.title = "Slang Modules";
+
         this.QueryModules();
 
         LoadingFinished();
@@ -27,120 +20,35 @@ mPlugin = {
 
     QueryModules: function() {
         Parameters.clear();
-        
+
         get( "summary/", ( response ) => {
 
-            mPlugin.RenderModules( response );
+            // user might have opened another page in the meantime
+            if ( response.new_crates && IsPlugin( "overviewView" ) ) {
+                mPlugin.RenderModules( response );
+            }
 
         } );
     },
 
     RenderModules: function( data ) {
-        var tplModule = Templates.clone( "template-crate-list-item" );
+        $( "#num_downloads" ).innerText = Number( data.num_downloads ).toLocaleString();
+        $( "#num_modules" ).innerText   = Number( data.num_crates ).toLocaleString();
 
-        {   // just updated
-            var listItems = "";
-    
-            for ( idx = 0; idx < data.just_updated.length; idx++ ) {
-                var entry = data.just_updated[ idx ];
-    
-                listItems += tplModule.clone()
-                                .bind( "CRATE", entry.name )
-                                .bind( "VERSION", entry.newest_version )
-                                .str();
-            }
-    
-            var elElement = $( "#just_updated" );
-    
-            elElement.innerHTML = listItems;
-        }
-        {   // most downloaded
-            var listItems = "";
-    
-            for ( idx = 0; idx < data.most_downloaded.length; idx++ ) {
-                var entry = data.most_downloaded[ idx ];
-    
-                listItems += tplModule.clone()
-                                .bind( "CRATE", entry.name )
-                                .bind( "VERSION", entry.newest_version )
-                                .str();
-            }
-    
-            var elElement = $( "#most_downloaded" );
-    
-            elElement.innerHTML = listItems;
-        }
-        {   // most recently downloaded
-            var listItems = "";
-    
-            for ( idx = 0; idx < data.most_recently_downloaded.length; idx++ ) {
-                var entry = data.most_recently_downloaded[ idx ];
-    
-                listItems += tplModule.clone()
-                                .bind( "CRATE", entry.name )
-                                .bind( "VERSION", entry.newest_version )
-                                .str();
-            }
-    
-            var elElement = $( "#most_recently_downloaded" );
-    
-            elElement.innerHTML = listItems;
-        }
-        {   // new modules
-            var listItems = "";
-    
-            for ( idx = 0; idx < data.new_crates.length; idx++ ) {
-                var entry = data.new_crates[ idx ];
-    
-                listItems += tplModule.clone()
-                                .bind( "CRATE", entry.name )
-                                .bind( "VERSION", entry.newest_version )
-                                .str();
-            }
-    
-            var elElement = $( "#new_crates" );
-    
-            elElement.innerHTML = listItems;
-        }
-        {   // popular categories
-            var listItems = "";
-    
-            for ( idx = 0; idx < data.popular_categories.length; idx++ ) {
-                var entry = data.popular_categories[ idx ];
-    
-                listItems += tplModule.clone()
-                                .bind( "CRATE", entry.name )
-                                .bind( "VERSION", entry.newest_version )
-                                .str();
-            }
-    
-            var elElement = $( "#popular_categories" );
-    
-            elElement.innerHTML = listItems;
-        }
-        {   // popular keywords
-            var listItems = "";
-    
-            for ( idx = 0; idx < data.popular_keywords.length; idx++ ) {
-                var entry = data.popular_keywords[ idx ];
-    
-                listItems += tplModule.clone()
-                                .bind( "CRATE", entry.name )
-                                .bind( "VERSION", entry.newest_version )
-                                .str();
-            }
-    
-            var elElement = $( "#popular_keywords" );
-    
-            elElement.innerHTML = listItems;
-        }
+        this.RenderList( "#just_updated", data.just_updated );
+        this.RenderList( "#most_downloaded", data.most_downloaded );
+        this.RenderList( "#new_crates", data.new_crates );
     },
 
-    ViewCrate: function( crate ) {
-        Parameters.clear();
-        Parameters.add( "crate", crate );
+    RenderList: function( element, modules ) {
+        var tplModule = Templates.clone( "template-crate-list-item" );
 
-        LoadPluginWithHistory( "crateView" );
+        $( element ).innerHTML = modules.map( module => tplModule.clone()
+                .bind( "CRATE", module.name )
+                .bind( "CRATE_URL", encodeURIComponent( module.name ) )
+                .bind( "VERSION", module.newest_version )
+                .str()
+            ).join( "" );
     }
 
 };

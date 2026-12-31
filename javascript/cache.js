@@ -29,13 +29,13 @@ var Cache = {
     },
 
     FetchSummary: function( callback ) {
-        get( "summary", ( response ) => {
+        get( "summary/", ( response ) => {
             Cache.summary = response;
 
             if ( callback ) {
                 callback();
             }
-        } );
+        }, callback );     // the page has to be shown, even if the summary is not available
     },
 
     FetchUserInfo: function( callback ) {
@@ -48,27 +48,29 @@ var Cache = {
                     "User-Agent": "modules.slang-lang.org",
                 },
             } )
-            .then( ( response ) => response.json() )
-            .then( ( json ) => {
-                console.log( json );
+            .then( ( response ) => {
+                if ( !response.ok ) {
+                    throw new Error( "HTTP error " + response.status );
+                }
 
+                return response.json();
+            } )
+            .then( ( json ) => {
                 Cache.userInfo = json;
 
                 if ( callback ) {
                     callback();
                 }
+            } )
+            .catch( () => {
+                // we only lose the user's display name, the login itself is verified by the server
             } );
         }
     },
 
     Reload: function( OnProgress ) {
         // fetch data which does not depend on anything loaded yet
-
         this.FetchSummary( OnProgress );
-
-        // fetch private data
-        this.FetchUserInfo( OnProgress );
-        this.FetchSettings( OnProgress );
     },
 
     Retrieve: function () {
@@ -87,6 +89,6 @@ var Cache = {
     },
 
     Store: function() {
-        localStorage.cache = JSON.stringify( this );
+        localStorage.cache = JSON.stringify( { summary: this.summary, token: this.token } );
     },
 };

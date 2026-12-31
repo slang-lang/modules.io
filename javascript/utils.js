@@ -9,6 +9,34 @@ function $all( element )
     return document.querySelectorAll( element );
 }
 
+function EscapeHTML( value )
+{
+    if ( value === null || value === undefined ) {
+        return "";
+    }
+
+    return String( value )
+        .replaceAll( "&", "&amp;" )
+        .replaceAll( "<", "&lt;" )
+        .replaceAll( ">", "&gt;" )
+        .replaceAll( '"', "&quot;" )
+        .replaceAll( "'", "&#39;" );
+}
+
+function FormatDate( date )
+{
+    // dates are provided as "YYYY-MM-DD HH:MM:SS"
+    var parsed = new Date( String( date ).replace( " ", "T" ) );
+
+    return isNaN( parsed ) ? "" : parsed.toLocaleDateString( "en", { dateStyle: "medium" } );
+}
+
+// Module owners can enter arbitrary links, so make sure that they do not point to "javascript:" or the like
+function IsWebURL( url )
+{
+    return /^https?:\/\//i.test( url || "" );
+}
+
 function GetPluginName()
 {
     if ( mPlugin && mPlugin.pluginName ) {
@@ -84,8 +112,8 @@ function ParseJSON( input, output )
 
 function Redirect( page )
 {
-    var newPage = window.location.protocol + "//" + window.location.hostname + "/" + ( page ? page : "" );
-    if ( window.location == newPage ) {
+    var newPage = window.location.origin + "/" + ( page ? page.replace( /^\/+/, "" ) : "" );
+    if ( window.location.href == newPage ) {
         // prevent redirects to ourself
         return;
     }
@@ -141,7 +169,7 @@ function Pagination( pagination )
                     .str();
     }
 
-    tplPaginationLarge.bind( "PAGES", tplPagePrevious.str() + pagesHTML + tplPageNext.str() );
+    tplPaginationLarge.bindHTML( "PAGES", tplPagePrevious.str() + pagesHTML + tplPageNext.str() );
     tplPaginationSmall.bind( "CURRENT_PAGE", pagination.currentPage + " / " + pagination.numPages );
 
     for ( var idx = 0; idx < pages.length; idx++ ) {
@@ -194,7 +222,7 @@ function PaginationLarge( pagination )
                     .str();
     }
 
-    tplPagination.bind( "PAGES", tplPagePrevious.str() + pagesHTML + tplPageNext.str() );
+    tplPagination.bindHTML( "PAGES", tplPagePrevious.str() + pagesHTML + tplPageNext.str() );
 
     for ( var idx = 0; idx < pages.length; idx++ ) {
         pages[ idx ].innerHTML = tplPagination.str();
@@ -267,6 +295,20 @@ function UnloadStyleSheet( DOMelement )
 
 ///////////////////////////////////////////////////////////////////////////////
 // Little helpers
+
+function ToggleDropdown( button )
+{
+    button.parentElement.querySelector( "._dropdown_16sxmz" ).classList.toggle( "_open_16sxmz" );
+}
+
+// close open dropdowns as soon as the user clicks anywhere else (or selects an entry)
+document.addEventListener( "click", event => {
+    $all( "._dropdown_16sxmz._open_16sxmz" ).forEach( dropdown => {
+        if ( !dropdown.parentElement.querySelector( "button" ).contains( event.target ) ) {
+            dropdown.classList.remove( "_open_16sxmz" );
+        }
+    } );
+} );
 
 function utf8_to_b64( str ) {
     return btoa( unescape( encodeURIComponent( str ) ) );
