@@ -15,12 +15,15 @@ public bool Execute( int, string )
     API.VerifyApiKey();
 
     var module = new TModulesRecord() {
-        module.Architecture = API.retrieve( "architecture" );
-        module.Keywords     = API.retrieve( "keywords", "" );
-        module.Name         = API.retrieve( "name" );
-        module.Owner        = API.retrieve( "identifier" );
-        module.Repository   = API.retrieve( "repository", "" );
-        module.Version      = API.retrieve( "version", "" );
+        module.Architecture  = API.retrieve( "architecture" );
+        module.Categories    = API.retrieve( "categories", "" );
+        module.Description   = API.retrieve( "description", "" );
+        module.Documentation = API.retrieve( "documentation", "" );
+        module.Keywords      = API.retrieve( "keywords", "" );
+        module.Name          = API.retrieve( "name" );
+        module.Owner         = API.retrieve( "identifier" );
+        module.Repository    = API.retrieve( "repository", "" );
+        module.Version       = API.retrieve( "version", "" );
     }
 
     return Modules.Update( module );

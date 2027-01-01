@@ -17,6 +17,9 @@ public namespace Modules
 
             var newModule = new TModulesRecord( Database.Handle ) {
                 newModule.Architecture = module.Architecture;
+                newModule.Categories   = module.Categories;
+                newModule.Description  = module.Description;
+                newModule.Documentation = module.Documentation;
                 newModule.Keywords     = module.Keywords;
                 newModule.Name         = module.Name;
                 newModule.Owner        = module.Owner;
@@ -76,7 +79,10 @@ public namespace Modules
 
             var query = "UPDATE modules
                             SET keywords = '" + module.Keywords + "',
-                                repository = '" + module.Repository + "'
+                                repository = '" + module.Repository + "',
+                                description = '" + module.Description + "',
+                                documentation = '" + module.Documentation + "',
+                                categories = '" + module.Categories + "'
                           WHERE " + identity;
 
             Database.Execute( query );

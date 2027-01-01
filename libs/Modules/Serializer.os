@@ -27,11 +27,11 @@ public namespace Modules
         Json.BeginObject();
             Json.AddElement( "architecture", JsonEscape( record.Architecture ) );
             Json.AddObject( "badges", "[]" );
-            Json.AddObject( "categories", "null" );
+            Json.AddElement( "categories", JsonEscape( record.Categories ) );
             Json.AddElement( "created_at", record.Added );
             Json.AddElement( "default_version", version );
-            Json.AddObject( "description", "null" );
-            Json.AddObject( "documentation", "null" );
+            Json.AddElement( "description", JsonEscape( record.Description ) );
+            Json.AddElement( "documentation", JsonEscape( record.Documentation ) );
             Json.AddElement( "downloads", record.Downloads );
             Json.AddObject( "exact_match", "false" );
             Json.AddElement( "homepage", "https://www.slang-lang.org/" );

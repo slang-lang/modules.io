@@ -51,6 +51,7 @@ public namespace Modules
     {
         var query = "SELECT * FROM (
                         SELECT name, architecture, version, owner,
+                               description, documentation, categories,
                                REGEXP_REPLACE( COALESCE( keywords, '' ), '[[:cntrl:]]', ' ' ) AS keywords,
                                REGEXP_REPLACE( COALESCE( repository, '' ), '[[:cntrl:]]', '' ) AS repository,
                                MIN( added )       OVER ( PARTITION BY name, architecture ) AS added,
@@ -70,7 +71,8 @@ public namespace Modules
     public string SummaryQuery() const
     {
         return "WITH latest AS ( " + LatestQuery() + " )
-                SELECT name, architecture, version, owner, keywords, repository,
+                SELECT name, architecture, version, owner, description, documentation, categories,
+                       keywords, repository,
                        added, last_update, downloads
                   FROM (
                         ( SELECT latest.*, 1 AS list_order,

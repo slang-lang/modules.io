@@ -68,6 +68,9 @@ mPlugin = {
 
 	Publish: function() {
 		var architecture = $( "input[name='architecture']" );
+		var categories   = $( "input[name='categories']" );
+		var description  = $( "input[name='description']" );
+		var documentation = $( "input[name='documentation']" );
 		var keywords     = $( "input[name='keywords']" );
 		var name         = $( "input[name='name']" );
 		var repository   = $( "input[name='repository']" );
@@ -80,6 +83,9 @@ mPlugin = {
 
 		Parameters.clear();
 		Parameters.add( "architecture", architecture.value );
+		Parameters.add( "categories", categories.value );
+		Parameters.add( "description", description.value );
+		Parameters.add( "documentation", documentation.value );
 		Parameters.add( "keywords", keywords.value );
 		Parameters.add( "name", name.value );
 		Parameters.add( "repository", repository.value );
@@ -90,6 +96,9 @@ mPlugin = {
 			notifySuccessNT( "New module published successfully." );
 
 			name.value     = "";
+			categories.value = "";
+			description.value = "";
+			documentation.value = "";
 			keywords.value = "";
 			repository.value = "";
 			version.value  = "";
@@ -124,6 +133,9 @@ mPlugin = {
 			list += moduleTpl.clone()
 						.bind( "ADDED", module.created_at )
 						.bind( "ARCHITECTURE", module.architecture )
+						.bind( "CATEGORIES", module.categories )
+						.bind( "DESCRIPTION", module.description )
+						.bind( "DOCUMENTATION", module.documentation )
 						.bind( "DOWNLOADS", module.downloads )
 						.bind( "LAST_UPDATE", module.updated_at )
 						.bind( "KEYWORDS", module.keywords )
