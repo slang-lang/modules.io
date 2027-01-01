@@ -45,6 +45,7 @@ mPlugin = {
 
         $( element ).innerHTML = modules.map( module => tplModule.clone()
                 .bind( "CRATE", module.name )
+                .bind( "ARCHITECTURE", module.architecture )
                 .bind( "CRATE_URL", encodeURIComponent( module.name ) )
                 .bind( "VERSION", module.newest_version )
                 .str()

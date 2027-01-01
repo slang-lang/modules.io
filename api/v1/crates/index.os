@@ -14,6 +14,7 @@ import libs.Modules.Serializer;
 public void Process( int, string )
 {
     var name    = API.retrieve( "crate", "" );
+    var architecture = API.retrieve( "architecture", "" );
     var page    = API.retrieve( "page", 1 );
     var perPage = API.retrieve( "per_page", Consts.NUM_ITEMS_PER_PAGER );
     var query   = API.retrieve( "q", "" );
@@ -29,6 +30,9 @@ public void Process( int, string )
     var filter = "";
     if ( name ) {
         filter = "name = '" + name + "'";
+        if ( architecture ) {
+            filter += " AND architecture = '" + architecture + "'";
+        }
     }
     else if ( query ) {
         filter = "name LIKE '%" + query + "%' OR keywords LIKE '%" + query + "%'";

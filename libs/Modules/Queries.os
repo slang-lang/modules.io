@@ -45,17 +45,18 @@ public namespace Modules
         return order;
     }
 
-    // Provides exactly one row per module: its newest version, with downloads summed up over all versions
+    // Provides exactly one row per module and architecture: its newest version,
+    // with downloads summed up over all versions of that module and architecture
     public string LatestQuery( string filter = "" ) const
     {
         var query = "SELECT * FROM (
                         SELECT name, architecture, version, owner,
                                REGEXP_REPLACE( COALESCE( keywords, '' ), '[[:cntrl:]]', ' ' ) AS keywords,
                                REGEXP_REPLACE( COALESCE( repository, '' ), '[[:cntrl:]]', '' ) AS repository,
-                               MIN( added )       OVER ( PARTITION BY name ) AS added,
-                               MAX( last_update ) OVER ( PARTITION BY name ) AS last_update,
-                               SUM( downloads )   OVER ( PARTITION BY name ) AS downloads,
-                               ROW_NUMBER()       OVER ( PARTITION BY name ORDER BY " + VersionOrder() + " ) AS version_rank
+                               MIN( added )       OVER ( PARTITION BY name, architecture ) AS added,
+                               MAX( last_update ) OVER ( PARTITION BY name, architecture ) AS last_update,
+                               SUM( downloads )   OVER ( PARTITION BY name, architecture ) AS downloads,
+                               ROW_NUMBER()       OVER ( PARTITION BY name, architecture ORDER BY " + VersionOrder() + " ) AS version_rank
                           FROM modules
                      ) latest WHERE version_rank = 1";
 

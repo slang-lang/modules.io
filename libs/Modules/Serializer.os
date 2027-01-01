@@ -46,16 +46,20 @@ public namespace Modules
             Json.AddElement( "updated_at", record.LastUpdate );
 
             if ( queryVersions ) {
-                addVersions( record.Name );
+                addVersions( record.Name, record.Architecture );
             }
 
             Json.AddObject( "yanked", "false" );
         Json.EndObject();
     }
 
-    private void addVersions( string name ) throws
+    private void addVersions( string name, string architecture ) throws
     {
-        var query = "SELECT version FROM modules WHERE name = '" + mysql_real_escape_string( Database.Handle, name ) + "' GROUP BY version ORDER BY " + VersionOrder();
+        var query = "SELECT version FROM modules
+                        WHERE name = '" + mysql_real_escape_string( Database.Handle, name ) + "'
+                          AND architecture = '" + mysql_real_escape_string( Database.Handle, architecture ) + "'
+                        GROUP BY version
+                        ORDER BY " + VersionOrder();
 
         var error = mysql_query( Database.Handle, query );
         if ( error ) {

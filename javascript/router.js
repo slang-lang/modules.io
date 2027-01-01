@@ -11,7 +11,8 @@ Router = {
         var crate = path.match( /^\/crates\/([^/]+)\/?$/ );
 
         if ( crate ) {
-            this.ShowModule( decodeURIComponent( crate[ 1 ] ) );
+            var params = new URLSearchParams( window.location.search );
+            this.ShowModule( decodeURIComponent( crate[ 1 ] ), params.get( "architecture" ) );
         }
         else if ( path.match( /^\/(crates|search)\/?$/ ) ) {
             var params = new URLSearchParams( window.location.search );
@@ -30,11 +31,17 @@ Router = {
 
     // All of these return false, so that they can be used as click handlers for ordinary links
 
-    ShowModule: function( name ) {
+    ShowModule: function( name, architecture ) {
         Parameters.clear();
         Parameters.add( "crate", name );
+        Parameters.add( "architecture", architecture || "" );
 
-        LoadPluginWithHistory( "crateView", null, "/crates/" + encodeURIComponent( name ) );
+        var url = "/crates/" + encodeURIComponent( name );
+        if ( architecture ) {
+            url += "?architecture=" + encodeURIComponent( architecture );
+        }
+
+        LoadPluginWithHistory( "crateView", null, url );
 
         return this.__opened__();
     },

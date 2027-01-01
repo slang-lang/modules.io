@@ -89,6 +89,7 @@ mPlugin = {
 
         $( "#results" ).innerHTML = modules.crates.map( module => tplResult.clone()
                 .bind( "CRATE", module.name )
+                .bind( "ARCHITECTURE", module.architecture )
                 .bind( "CRATE_URL", encodeURIComponent( module.name ) )
                 .bind( "DESCRIPTION", module.description )
                 .bind( "DOWNLOADS_ALL_TIME", module.downloads )

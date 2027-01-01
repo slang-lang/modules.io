@@ -11,7 +11,7 @@ mPlugin = {
     },
 
     OnLoadReady: function() {
-        this.QueryModule( Parameters.get( "crate" ) );
+        this.QueryModule( Parameters.get( "crate" ), Parameters.get( "architecture" ) );
     },
 
     CopyInstallCommand: function() {
@@ -20,22 +20,24 @@ mPlugin = {
             .catch( () => { notifyErrorNT( "Could not access the clipboard." ); } );
     },
 
-    QueryModule: function( crate ) {
+    QueryModule: function( crate, architecture ) {
         // "crate" identifies the request, since responses may arrive in a different order
         this.crate = crate;
+        this.architecture = architecture;
 
         document.title = crate + " - Slang Modules";
 
         Parameters.clear();
         Parameters.add( "crate", crate );
+        Parameters.add( "architecture", architecture || "" );
 
         get( "crates/", ( response ) => {
 
-            if ( !IsPlugin( "crateView" ) || mPlugin.crate != crate ) {
+            if ( !IsPlugin( "crateView" ) || mPlugin.crate != crate || mPlugin.architecture != architecture ) {
                 return;
             }
 
-            if ( response.crates && response.crates.length == 1 ) {
+            if ( response.crates && response.crates.length ) {
                 mPlugin.RenderModule( response.crates[ 0 ] );
             }
             else if ( response.crates ) {

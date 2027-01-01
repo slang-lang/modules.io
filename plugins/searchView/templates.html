@@ -3,8 +3,8 @@
         <div class="_crate-row_1unvv5">
             <div class="_description-box_1unvv5">
                 <div>
-                    <a class="_name_1unvv5" href="/crates/{{CRATE_URL}}" data-crate="{{CRATE}}"
-                        onclick="return Router.ShowModule( this.dataset.crate );">
+                    <a class="_name_1unvv5" href="/crates/{{CRATE_URL}}?architecture={{ARCHITECTURE}}" data-crate="{{CRATE}}" data-architecture="{{ARCHITECTURE}}"
+                        onclick="return Router.ShowModule( this.dataset.crate, this.dataset.architecture );">
                         {{CRATE}}
                     </a>
                     <span class="_version_1unvv5">{{VERSION}}</span>
