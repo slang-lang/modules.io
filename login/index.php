@@ -1,7 +1,7 @@
 <?php
 
-// GitHub OAuth credentials
-$client_id = 'Ov23li3Q8NnRl3hvjTyK';
+require_once __DIR__ . '/../github-callback/config.php';
+
 $redirect_uri = 'https://modules.slang-lang.org/github-callback/';
 
 // GitHub authorization endpoint

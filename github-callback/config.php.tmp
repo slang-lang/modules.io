@@ -1,7 +1,9 @@
 <?php
 
-// GitHub OAuth credentials
-$client_id     = 'your_client_id';
-$client_secret = 'your_client_secret';
+// Copy this file to config.php and provide deployment credentials.
+$client_id     = getenv('GITHUB_OAUTH_CLIENT_ID') ?: '';
+$client_secret = getenv('GITHUB_OAUTH_CLIENT_SECRET') ?: '';
 
-?>
+if ($client_id === '' || $client_secret === '') {
+    throw new RuntimeException('GitHub OAuth credentials are not configured.');
+}
