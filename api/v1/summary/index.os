@@ -14,11 +14,11 @@ public void Process( int, string )
 {
     retrieveModuleMetaData();
 
-    retrieveModules( "just_updated", "last_update DESC" );
-    retrieveModules( "most_downloaded", "downloads DESC" );
-    // we don't store when a module has been downloaded, so this is the same as "most_downloaded"
-    retrieveModules( "most_recently_downloaded", "downloads DESC" );
-    retrieveModules( "new_crates", "added DESC" );
+    var collection = new TModulesCollection( Database.Handle, Modules.SummaryQuery() );
+
+    retrieveModules( "just_updated", collection, 0 );
+    retrieveModules( "most_downloaded", collection, 10 );
+    retrieveModules( "new_crates", collection, 20 );
 
     Json.BeginArray( "popular_keywords" );
     Json.EndArray();
@@ -36,13 +36,11 @@ private void retrieveModuleMetaData() throws
     Json.AddElement( "num_downloads", cast<int>( Database.GetFieldValue( "num_downloads" ) ) );
 }
 
-private void retrieveModules( string key, string order ) throws
+private void retrieveModules( string key, TModulesCollection collection, int offset ) throws
 {
-    var collection = new TModulesCollection( Database.Handle, Modules.LatestQuery() + " ORDER BY " + order + ", name ASC LIMIT 10" );
-
     Json.BeginArray( key );
-    foreach ( TModulesRecord record : collection ) {
-        Modules.AddJson( record, false );
+    for ( var index = offset; index < collection.size() && index < offset + 10; index++ ) {
+        Modules.AddJson( collection.at( index ), false );
     }
     Json.EndArray();
 }
