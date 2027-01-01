@@ -116,6 +116,9 @@ public namespace Modules
         if ( Database.GetFieldValue( "valid_version" ) != "1" ) {
             throw "invalid version, expected major.minor.patch";
         }
+        if ( module.Version == "0.0.0" ) {
+            throw "version 0.0.0 is reserved for legacy placeholders";
+        }
 
         // owning any version of a module allows uploading it, so nobody else may add versions to an existing module
         Database.Query( "SELECT COUNT(*) AS matches FROM modules WHERE name = '" + module.Name + "' AND NOT ( owner <=> '" + module.Owner + "' )" );
