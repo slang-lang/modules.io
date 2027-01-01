@@ -73,23 +73,23 @@ public namespace Modules
                 SELECT name, architecture, version, owner, keywords, repository,
                        added, last_update, downloads
                   FROM (
-                        SELECT latest.*, 1 AS list_order,
-                               ROW_NUMBER() OVER ( ORDER BY last_update DESC, name ASC ) AS item_order
-                          FROM latest
-                         ORDER BY last_update DESC, name ASC
-                         LIMIT 10
+                        ( SELECT latest.*, 1 AS list_order,
+                                 ROW_NUMBER() OVER ( ORDER BY last_update DESC, name ASC ) AS item_order
+                            FROM latest
+                           ORDER BY last_update DESC, name ASC
+                           LIMIT 10 )
                         UNION ALL
-                        SELECT latest.*, 2 AS list_order,
-                               ROW_NUMBER() OVER ( ORDER BY downloads DESC, name ASC ) AS item_order
-                          FROM latest
-                         ORDER BY downloads DESC, name ASC
-                         LIMIT 10
+                        ( SELECT latest.*, 2 AS list_order,
+                                 ROW_NUMBER() OVER ( ORDER BY downloads DESC, name ASC ) AS item_order
+                            FROM latest
+                           ORDER BY downloads DESC, name ASC
+                           LIMIT 10 )
                         UNION ALL
-                        SELECT latest.*, 3 AS list_order,
-                               ROW_NUMBER() OVER ( ORDER BY added DESC, name ASC ) AS item_order
-                          FROM latest
-                         ORDER BY added DESC, name ASC
-                         LIMIT 10
+                        ( SELECT latest.*, 3 AS list_order,
+                                 ROW_NUMBER() OVER ( ORDER BY added DESC, name ASC ) AS item_order
+                            FROM latest
+                           ORDER BY added DESC, name ASC
+                           LIMIT 10 )
                   ) summary
                  ORDER BY list_order, item_order";
     }

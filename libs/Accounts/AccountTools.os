@@ -54,7 +54,7 @@ public namespace Accounts {
     // The user's identity is always retrieved from GitHub and never taken from the client, since anyone can look up
     // the (public) id and name of a GitHub user.
     public bool Login( string token ) throws {
-        Database.Query( "SELECT '" + token + "' REGEXP '^[A-Za-z0-9_]+$' AS valid_token" );
+        Database.Query( "SELECT '" + token + "' REGEXP '^[A-Za-z0-9_-]+$' AS valid_token" );
         Database.FetchRow();
         if ( Database.GetFieldValue( "valid_token" ) != "1" ) {
             throw "invalid token";

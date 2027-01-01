@@ -13,6 +13,7 @@ if (isset($_GET['code'])) {
         'client_id' => $client_id,
         'client_secret' => $client_secret,
         'code' => $code,
+        'redirect_uri' => 'https://modules.slang-lang.org/github-callback',
     ];
 
     // Make a POST request to GitHub's token endpoint
@@ -42,13 +43,16 @@ if (isset($_GET['code'])) {
         $user_response = file_get_contents($user_url, false, $context);
         $user = json_decode($user_response, true);
 
-        // Display user information
-        echo 'Welcome, ' . htmlspecialchars($user['login']);
+        if (!is_array($user) || empty($user['login'])) {
+            echo 'Error: Failed to obtain GitHub user information.';
+            exit;
+        }
 
         $login = $user['login'];
         $token = $access_token;
 
-        $auth_success_url = "https://modules.slang-lang.org/?login=$login&token=$token";
+        $auth_success_url = "https://modules.slang-lang.org/?login=" .
+            urlencode($login) . "&token=" . urlencode($token);
 
         // Redirect the user to modules.slang-lang.org and provide authorization data
         header("Location: $auth_success_url");

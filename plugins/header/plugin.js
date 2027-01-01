@@ -21,8 +21,9 @@ mHeader = {
             return Router.ShowSettings();
         }
 
-        // follow the link to the login page
-        return true;
+        window.location.assign( "/login" );
+
+        return false;
     }
 
 };

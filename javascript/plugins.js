@@ -14,6 +14,7 @@ var mElFooter;
 var mElHeader;
 var mElNavigation;
 var mElUserMessage;
+var mPluginLoadQueue = Promise.resolve();
 
 // mGlobals
 ///////////////////////////////////////////////////////////////////////////////
@@ -97,6 +98,8 @@ function OnLoad()
     mElHeader      = $( "#header" );
     mElNavigation  = $( "#navigation" );
     mElUserMessage = $( "#user-message" );
+
+    API.Constructor( "", "api", window.location.protocol.replace( ":", "" ), "v1" );
 
     if ( mElFooter ) LoadPluginInto( "footer", mElFooter );
     if ( mElHeader ) LoadPluginInto( "header", mElHeader );
@@ -189,6 +192,7 @@ function __loadPluginCSS( pluginName, target, forceCacheRefresh )
     var root = target ? target : document.body;
 
     var pluginURL = API.__buildPluginUrl__( pluginName + "/style.css", false );
+    pluginURL += "?v=" + APP_VERSION;
 
     var pluginCSS = document.createElement( "link" );
     pluginCSS.setAttribute( "rel", "stylesheet" );
@@ -208,71 +212,82 @@ function __loadPluginHTML( pluginName, target, forceCacheRefresh )
         return false;
     }
 
-    var xmlhttp = null;
+    // optionally use index.os, index.php or index.html
+    var pluginURL = API.__buildPluginUrl__( pluginName + "/", true );
 
-    if ( window.XMLHttpRequest ) {
-        // code for IE7+, Firefox, Chrome, Opera, Safari
-        xmlhttp = new XMLHttpRequest();
-    }
-    else {  // code for IE6, IE5
-        xmlhttp = new ActiveXObject( "Microsoft.XMLHTTP" );
-    }
+    return fetch( pluginURL, { method: "POST" } )
+        .then( response => {
+            if ( !response.ok ) {
+                throw new Error( "HTTP error " + response.status );
+            }
 
-    xmlhttp.onreadystatechange = function() {
-        if ( xmlhttp.readyState == 4 && xmlhttp.status == 200 ) {
+            return response.text();
+        } )
+        .then( html => {
             if ( !target ) {
                 return;
             }
 
-            if ( target == mPluginHTML ) {
-                Globals.vm.plugin = xmlhttp.responseText;
-            }
-            else {
-                target.innerHTML = xmlhttp.responseText;
-            }
+            target.innerHTML = html;
 
             Translations.translate( target );
-        }
-    };
-
-    // optionally use index.os, index.php or index.html
-    var pluginURL = API.__buildPluginUrl__( pluginName + "/", true );
-
-    xmlhttp.onerror = OnError;
-    xmlhttp.onabort = OnAbort;
-    xmlhttp.open( "POST", pluginURL, false );
-    xmlhttp.send();
-
-    return true;
+        } );
 }
 
 function __loadPluginJS( pluginName, target, callback, forceCacheRefresh )
 {
     if ( pluginName.length === 0 ) {
-        return false;
+        return Promise.resolve();
     }
 
     var root = target ? target : document.body;
 
     var pluginURL = API.__buildPluginUrl__( pluginName + "/plugin.js", false );
 
-    var pluginJS = document.createElement( "script" );
-    pluginJS.onload = pluginJS.onreadystatechange = function() {
-        if ( mCurrentPlugin && mCurrentPlugin.OnLoad ) {
-            mCurrentPlugin.OnLoad( callback );
-            mCurrentPlugin.OnLoadReady( callback );
-            mCurrentPlugin = {};
+    return new Promise( ( resolve, reject ) => {
+        var pluginJS = document.createElement( "script" );
+        var complete = false;
+        var loaded = function() {
+            if ( complete ) {
+                return;
+            }
 
-            Translations.translate( target );
-        }
-        //pluginJS.onload = pluginJS.onreadystatechange = null;
-    };
+            complete = true;
 
-    pluginJS.setAttribute( "type", "text/javascript" );
-    pluginJS.setAttribute( "src", pluginURL );
-    root.appendChild( pluginJS );
+            if ( mCurrentPlugin && mCurrentPlugin.OnLoad ) {
+                mCurrentPlugin.OnLoad();
+                mCurrentPlugin.OnLoadReady();
+                mCurrentPlugin = {};
 
-    return true;
+                Translations.translate( target );
+            }
+
+            if ( callback ) {
+                callback();
+            }
+
+            resolve();
+        };
+
+        pluginJS.onload = loaded;
+        pluginJS.onreadystatechange = function() {
+            if ( pluginJS.readyState == "loaded" || pluginJS.readyState == "complete" ) {
+                loaded();
+            }
+        };
+        pluginJS.onerror = reject;
+
+        pluginJS.setAttribute( "type", "text/javascript" );
+        pluginJS.setAttribute( "src", pluginURL );
+        root.appendChild( pluginJS );
+    } );
+}
+
+function __enqueuePluginLoad( load )
+{
+    mPluginLoadQueue = mPluginLoadQueue.then( load, load );
+
+    return mPluginLoadQueue;
 }
 
 function __loadPluginTemplateHTML( pluginName, target, forceCacheRefresh )
@@ -284,98 +299,94 @@ function __loadPluginTemplateHTML( pluginName, target, forceCacheRefresh )
         return false;
     }
 
-    var xmlhttp = null;
+    // optionally use index.os, index.php or index.html
+    var pluginURL = API.__buildPluginUrl__( pluginName + "/templates.html", true );
 
-    if ( window.XMLHttpRequest ) {
-        // code for IE7+, Firefox, Chrome, Opera, Safari
-        xmlhttp = new XMLHttpRequest();
-    }
-    else {  // code for IE6, IE5
-        xmlhttp = new ActiveXObject( "Microsoft.XMLHTTP" );
-    }
+    return fetch( pluginURL, { method: "POST" } )
+        .then( response => {
+            if ( !response.ok ) {
+                throw new Error( "HTTP error " + response.status );
+            }
 
-    xmlhttp.onreadystatechange = function() {
-        if ( xmlhttp.readyState == 4 && xmlhttp.status == 200 ) {
+            return response.text();
+        } )
+        .then( html => {
             if ( !target ) {
                 return;
             }
 
-            if ( target == mPluginHTML ) {
-                Globals.vm.plugin += xmlhttp.responseText;
-            }
-            else {
-                target.innerHTML += xmlhttp.responseText;
-            }
+            target.innerHTML += html;
 
             Translations.translate( target );
-        }
-    };
-
-    // optionally use index.os, index.php or index.html
-    var pluginURL = API.__buildPluginUrl__( pluginName + "/templates.html", true );
-
-    xmlhttp.onerror = OnError;
-    xmlhttp.onabort = OnAbort;
-    xmlhttp.open( "POST", pluginURL, false );
-    xmlhttp.send();
-
-    return true;
+        } );
 }
 
 function LoadPlugin( pluginName, callback, forceCacheRefresh )
 {
-    if ( mPlugin && mPlugin.pluginName == pluginName ) {
-        // plugin is already running, it only has to be refreshed with the current parameters
-        if ( mPlugin.OnLoadReady ) {
-            mPlugin.OnLoadReady();
+    return __enqueuePluginLoad( () => {
+        if ( mPlugin && mPlugin.pluginName == pluginName ) {
+            // plugin is already running, it only has to be refreshed with the current parameters
+            if ( mPlugin.OnLoadReady ) {
+                mPlugin.OnLoadReady();
+            }
+
+            if ( callback ) {
+                callback();
+            }
+
+            return Promise.resolve();
         }
 
-        return;
-    }
+        if ( mPlugin && mPlugin.OnUnload ) {
+            mPlugin.OnUnload();
+        }
 
-    if ( mPlugin && mPlugin.OnUnload ) {
-        mPlugin.OnUnload();
-    }
+        // show loading spinner
+        LoadingStarted();
 
-    // show loading spinner
-    LoadingStarted();
+        // and automatically deactivate it after some time has passed,
+        // in case the plugin hadn't deactivated is already
+        setTimeout( () => { LoadingFinished(); }, 1000 * 3 );
 
-    // and automatically deactivate it after some time has passed,
-    // in case the plugin hadn't deactivated is already
-    setTimeout( () => { LoadingFinished(); }, 1000 * 3 );
+        Parameters.add( "v", APP_VERSION );
 
-    Parameters.add( "v", APP_VERSION );
+        if ( Globals.Debug ) {
+            var notification = document.createElement( "div" );
+            notification.innerHTML += "<p>" + Parameters.toString() + "</p>";
+            mPluginHTML.appendChild( notification );
+        }
 
-    if ( Globals.Debug ) {
-        var notification = document.createElement( "div" );
-        notification.innerHTML += "<p>" + Parameters.toString() + "</p>";
-        mPluginHTML.appendChild( notification );
-    }
+        mPlugin = null;
 
-    mPlugin = null;
+        forceCacheRefresh = false;
 
-    forceCacheRefresh = false;
-
-    __loadPluginHTML( pluginName, mPluginHTML, forceCacheRefresh );
-    __loadPluginTemplateHTML( pluginName, mPluginHTML, forceCacheRefresh );
-    __loadPluginCSS( pluginName, mPluginHTML, forceCacheRefresh );
-    __loadPluginJS( pluginName, mPluginHTML, null, forceCacheRefresh );
-
-    if ( callback ) {
-        callback();
-    }
+        return __loadPluginHTML( pluginName, mPluginHTML, forceCacheRefresh )
+            .then( () => __loadPluginTemplateHTML( pluginName, mPluginHTML, forceCacheRefresh ) )
+            .then( () => __loadPluginCSS( pluginName, mPluginHTML, forceCacheRefresh ) )
+            .then( () => __loadPluginJS( pluginName, mPluginHTML, callback, forceCacheRefresh ) )
+            .catch( error => {
+                OnError( error );
+                throw error;
+            } );
+    } );
 }
 
 function LoadPluginInto( pluginName, target, immediateCallback, asyncCallback )
 {
-    __loadPluginHTML( pluginName, target );
-    __loadPluginTemplateHTML( pluginName, target );
-    __loadPluginCSS( pluginName, target );
-    __loadPluginJS( pluginName, target, asyncCallback );
+    return __enqueuePluginLoad( () => {
+        if ( immediateCallback ) {
+            immediateCallback();
+        }
 
-    if ( immediateCallback ) {
-        immediateCallback();
-    }
+        return __loadPluginHTML( pluginName, target )
+            .then( () => __loadPluginTemplateHTML( pluginName, target ) )
+            .then( () => __loadPluginCSS( pluginName, target, false ) )
+            .then( () => __loadPluginJS( pluginName, target, asyncCallback, false ) )
+            .catch( error => {
+                OnError( error );
+                throw error;
+            } );
+    } );
 }
 
 function LoadPluginWithHistory( pluginName, callback, url )

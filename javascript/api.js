@@ -142,8 +142,7 @@ API = {
             version = this.version;		// use most recent API version
         }
 
-        // based on currently selected theme remove trading-URL
-        var hostname = this.protocol + "://" + this.prefix + window.location.host + "/" + this.postfix;
+        var hostname = window.location.origin + "/" + this.postfix;
 
         var paramStr = "";
         var result = pluginFunc;

@@ -18,8 +18,6 @@ function OnLoadReady()
     Globals.Admin = false;
     Globals.Debug = false;
 
-    API.Constructor( "", "api", window.location.protocol.replace( ":", "" ), "v1" );
-
     var token = GetURLParameter( "token" );
     if ( token ) {
         Cache.token = token;
