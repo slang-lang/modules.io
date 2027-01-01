@@ -7,13 +7,42 @@
 public namespace Modules
 {
 
-    // Orders version strings numerically ("0.10.0" is newer than "0.9.0"), which a plain string comparison gets wrong
+    // Orders semantic versions according to SemVer precedence. Build metadata is ignored,
+    // stable releases sort after prereleases, and prerelease identifiers are compared
+    // numerically or lexically as appropriate.
     public string VersionOrder() const
     {
-        return "CAST( SUBSTRING_INDEX( version, '.', 1 ) AS UNSIGNED ) DESC,
-                CAST( SUBSTRING_INDEX( SUBSTRING_INDEX( CONCAT( version, '.0.0' ), '.', 2 ), '.', -1 ) AS UNSIGNED ) DESC,
-                CAST( SUBSTRING_INDEX( SUBSTRING_INDEX( CONCAT( version, '.0.0' ), '.', 3 ), '.', -1 ) AS UNSIGNED ) DESC,
-                version DESC";
+        var core = "SUBSTRING_INDEX( SUBSTRING_INDEX( version, '+', 1 ), '-', 1 )";
+        var prerelease = "CASE
+                            WHEN LOCATE( '-', version ) = 0 THEN ''
+                            ELSE SUBSTRING_INDEX( SUBSTRING_INDEX( version, '+', 1 ), '-', -1 )
+                          END";
+        var identifierCount = "CASE
+                                  WHEN " + prerelease + " = '' THEN 0
+                                  ELSE LENGTH( " + prerelease + " ) - LENGTH( REPLACE( " + prerelease + ", '.', '' ) ) + 1
+                                END";
+
+        var order = "CAST( SUBSTRING_INDEX( " + core + ", '.', 1 ) AS UNSIGNED ) DESC,
+                     CAST( SUBSTRING_INDEX( SUBSTRING_INDEX( " + core + ", '.', 2 ), '.', -1 ) AS UNSIGNED ) DESC,
+                     CAST( SUBSTRING_INDEX( " + core + ", '.', -1 ) AS UNSIGNED ) DESC,
+                     CASE WHEN " + prerelease + " = '' THEN 1 ELSE 0 END DESC";
+
+        // A 32-character version can contain at most 16 single-character prerelease identifiers.
+        for ( var index = 1; index <= 16; index++ ) {
+            var identifier = "CASE
+                                WHEN " + index + " > " + identifierCount + " THEN ''
+                                ELSE SUBSTRING_INDEX( SUBSTRING_INDEX( " + prerelease + ", '.', " + index + " ), '.', -1 )
+                              END";
+
+            order += ",
+                     CASE
+                         WHEN " + identifier + " = '' THEN '0'
+                         WHEN " + identifier + " REGEXP '^[0-9]+$' THEN CONCAT( '1', LPAD( " + identifier + ", 32, '0' ) )
+                         ELSE CONCAT( '2', RPAD( " + identifier + ", 32, ' ' ) )
+                     END DESC";
+        }
+
+        return order;
     }
 
     // Provides exactly one row per module: its newest version, with downloads summed up over all versions

@@ -98,7 +98,7 @@ public namespace Modules
         // "_" separates name and version in the filename of uploaded modules
         Database.Query( "SELECT '" + module.Name + "' REGEXP '^[A-Za-z0-9.-]+$' AS valid_name,
                                 '" + module.Architecture + "' REGEXP '^[A-Za-z0-9._-]+$' AS valid_architecture,
-                                '" + module.Version + "' REGEXP '^[0-9]+[.][0-9]+[.][0-9]+([.+-][A-Za-z0-9.+-]+)?$' AS valid_version" );
+                                '" + module.Version + "' REGEXP '^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-[0-9A-Za-z-]+([.][0-9A-Za-z-]+)*)?(+[0-9A-Za-z-]+([.][0-9A-Za-z-]+)*)?$' AS valid_version" );
         Database.FetchRow();
 
         if ( Database.GetFieldValue( "valid_name" ) != "1" ) {
