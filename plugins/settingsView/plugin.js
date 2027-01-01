@@ -70,13 +70,19 @@ mPlugin = {
 		var architecture = $( "input[name='architecture']" );
 		var keywords     = $( "input[name='keywords']" );
 		var name         = $( "input[name='name']" );
+		var repository   = $( "input[name='repository']" );
 		var version      = $( "input[name='version']" );
+
+		if ( !name.value.trim() || !version.value.trim() ) {
+			notifyErrorNT( "Module name and version are required." );
+			return;
+		}
 
 		Parameters.clear();
 		Parameters.add( "architecture", architecture.value );
 		Parameters.add( "keywords", keywords.value );
 		Parameters.add( "name", name.value );
-		Parameters.add( "repository", "" );
+		Parameters.add( "repository", repository.value );
 		Parameters.add( "version", version.value );
 
 		post( "admin/modules/create/", ( response ) => {
@@ -85,6 +91,8 @@ mPlugin = {
 
 			name.value     = "";
 			keywords.value = "";
+			repository.value = "";
+			version.value  = "";
 
 			mPlugin.QueryModules();
 
@@ -120,6 +128,7 @@ mPlugin = {
 						.bind( "LAST_UPDATE", module.updated_at )
 						.bind( "KEYWORDS", module.keywords )
 						.bind( "NAME", module.name )
+						.bind( "REPOSITORY", module.repository )
 						.bind( "TYPE", module.type )
 						.bind( "VERSION", module.max_version )
 						.str();

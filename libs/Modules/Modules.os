@@ -20,7 +20,7 @@ public namespace Modules
                 newModule.Keywords     = module.Keywords;
                 newModule.Name         = module.Name;
                 newModule.Owner        = module.Owner;
-                newModule.Repository   = "";
+                newModule.Repository   = module.Repository;
                 newModule.Version      = module.Version;
 
                 newModule.insert();
@@ -75,7 +75,8 @@ public namespace Modules
             }
 
             var query = "UPDATE modules
-                            SET keywords = '" + module.Keywords + "'
+                            SET keywords = '" + module.Keywords + "',
+                                repository = '" + module.Repository + "'
                           WHERE " + identity;
 
             Database.Execute( query );

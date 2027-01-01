@@ -10,6 +10,7 @@
 					<th>ARCHITECTURE</th>
 					<!-- <th>ADDED</th> -->
 					<th>KEYWORDS</th>
+					<th>REPOSITORY</th>
 					<!-- <th>LAST UPDATE</th> -->
 					<th>VERSION</th>
 					<th>DOWNLOADS</th>
@@ -33,13 +34,16 @@
 					<td>
 						<input name="keywords" placeholder="Keywords" />
 					</td>
+					<td>
+						<input name="repository" placeholder="Repository URL" type="url" />
+					</td>
 					<!--
 					<td>
 						<input placeholder="Last update" disabled />
 					</td>
 					-->
 					<td>
-						<input name="version" placeholder="Version" value="0.0.0" disabled />
+						<input name="version" placeholder="Version" required />
 					</td>
 					<td>
 						<button class="btn btn-success" onclick="mPlugin.Publish();">Publish</button>
